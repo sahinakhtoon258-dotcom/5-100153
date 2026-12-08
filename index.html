@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d12">
+<meta name="description" content="Live Cricket Score - Cricket match schedules, demo live scores, completed matches and cricket updates.">
+<title>Live Cricket Score | Cricket Updates</title>
+<style>
+:root{
+--bg:#080d12;
+--panel:#111a22;
+--panel2:#17232d;
+--border:#26343e;
+--green:#20d68b;
+--green2:#0eaa69;
+--red:#ff4e62;
+--white:#f5f8fa;
+--muted:#91a1ad;
+--yellow:#ffc857;
+--radius:17px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--white);line-height:1.5;overflow-x:hidden}
+button,a{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{
+height:72px;background:rgba(10,16,22,.96);
+border-bottom:1px solid var(--border);
+position:sticky;top:0;z-index:100;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 5%;backdrop-filter:blur(14px)
+}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800}
+.brand-icon{width:39px;height:39px;border-radius:12px;background:var(--green);color:#07140e;display:grid;place-items:center;font-size:22px}
+.brand span:last-child{color:var(--green)}
+.header-right{display:flex;align-items:center;gap:18px}
+.header-label{font-size:12px;color:var(--muted)}
+.menu-btn{width:43px;height:43px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:white;font-size:23px;display:grid;place-items:center}
+.menu-btn:hover{border-color:var(--green);color:var(--green)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:199;opacity:0;visibility:hidden;transition:.3s}
+.overlay.show{opacity:1;visibility:visible}
+.sidebar{position:fixed;right:0;top:0;width:min(310px,85vw);height:100dvh;background:#101922;border-left:1px solid var(--border);z-index:200;transform:translateX(105%);transition:transform .3s ease;padding:24px;overflow-y:auto}
+.sidebar.open{transform:translateX(0)}
+.side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.side-head h2{font-size:20px}
+.close-btn{border:0;background:var(--panel2);color:white;width:37px;height:37px;border-radius:10px;font-size:22px}
+.side-links{display:flex;flex-direction:column;gap:7px}
+.side-links a{padding:13px 14px;border-radius:11px;color:#c0cbd2;transition:.2s;font-size:14px}
+.side-links a:hover,.side-links a.active{background:#1a3029;color:var(--green)}
+.side-links a span{margin-right:12px;width:19px;display:inline-block;text-align:center}
+.side-divider{height:1px;background:var(--border);margin:15px 0}
+.side-note{color:var(--muted);font-size:12px;margin-top:25px;line-height:1.7}
+.container{width:min(1150px,91%);margin:auto}
+.hero{padding:35px 0 18px}
+.hero-inner{background:linear-gradient(120deg,#102d29,#13232e 65%,#17242c);border:1px solid #244b3d;border-radius:22px;padding:28px 30px;position:relative;overflow:hidden}
+.hero-inner:after{content:"🏏";position:absolute;right:35px;top:15px;font-size:100px;opacity:.12;transform:rotate(-25deg)}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;background:#163c30;color:var(--green);padding:6px 11px;border-radius:30px;font-size:11px;font-weight:700;letter-spacing:1px}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:15px 0 8px;max-width:600px}
+.hero p{color:#afc0c8;font-size:14px;max-width:570px}
+.hero-stats{display:flex;gap:25px;margin-top:22px;flex-wrap:wrap}
+.hero-stat strong{display:block;font-size:21px;color:var(--green)}
+.hero-stat small{color:var(--muted);font-size:11px}
+.ad-slot{border:1px dashed #46545e;background:#10171d;border-radius:12px;text-align:center;color:#77858e;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:22px 0;padding:12px}
+.ad-slot strong{font-size:10px;letter-spacing:1.5px;color:#a0abb2}
+.ad-slot span{font-size:11px}
+.ad-top{min-height:100px}
+.section{padding:25px 0 12px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.section-title{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+.section-title .bar{width:4px;height:25px;background:var(--green);border-radius:5px}
+.section-subtitle{color:var(--muted);font-size:12px;margin-top:4px}
+.count{background:#1a3029;color:var(--green);border-radius:20px;padding:5px 10px;font-size:11px}
+.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.match-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:transform .2s,border-color .2s;min-width:0}
+.match-card:hover{transform:translateY(-3px);border-color:#3a6654}
+.match-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:17px}
+.tournament{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+.status{font-size:10px;font-weight:800;padding:5px 9px;border-radius:20px;white-space:nowrap}
+.status.upcoming{background:#24313c;color:#a9bdca}
+.status.live{background:#3a1720;color:#ff7180;display:flex;align-items:center;gap:6px}
+.status.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 9px var(--red);animation:pulse 1.3s infinite}
+.status.completed{background:#1c3029;color:var(--green)}
+@keyframes pulse{50%{opacity:.35}}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.team{text-align:center;min-width:0}
+.flag{font-size:34px;line-height:1.5}
+.team-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-code{font-size:10px;color:var(--muted);margin-top:3px}
+.vs{color:#71818c;font-size:11px;font-weight:800;background:#202d36;border-radius:8px;padding:7px}
+.match-bottom{border-top:1px solid var(--border);margin-top:17px;padding-top:13px;display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+.match-bottom strong{color:#d6e0e5;font-weight:600}
+.match-card.live-card{border-color:#315944;background:linear-gradient(145deg,#14271f,#111a22 65%)}
+.live-card .score{font-size:21px;font-weight:800;letter-spacing:.3px;color:white;margin-top:4px;transition:color .3s}
+.live-card .score.updated{color:var(--green)}
+.score small{font-size:11px;color:var(--muted);font-weight:500}
+.batting{color:var(--green);font-size:10px;font-weight:700;margin-top:4px}
+.bowling{color:#a6b3bd;font-size:10px;margin-top:4px}
+.live-info{display:flex;justify-content:space-between;gap:8px;background:#0d1717;border-radius:10px;padding:10px 12px;margin-top:16px;flex-wrap:wrap}
+.live-info div{font-size:11px;color:var(--muted)}
+.live-info strong{color:#e7f4ed}
+.updated-time{font-size:10px;color:#83949c;margin-top:11px;text-align:right}
+.result{margin-top:15px;padding:10px 12px;background:#162b24;border-radius:9px;color:var(--green);font-size:12px;font-weight:700}
+.completed-card{opacity:.83}
+.completed-card:hover{opacity:1}
+.empty-state{padding:30px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.in-content-ad{margin:26px 0}
+footer{border-top:1px solid var(--border);margin-top:45px;padding:30px 0 25px;background:#0c1319}
+.footer-inner{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}
+.footer-brand{font-size:18px;font-weight:800}
+.footer-brand span{color:var(--green)}
+.footer-description{color:var(--muted);font-size:12px;max-width:350px;margin-top:8px}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.footer-links a{font-size:11px;color:#aab7bf}
+.footer-links a:hover{color:var(--green)}
+.copyright{border-top:1px solid var(--border);padding-top:17px;margin-top:23px;color:#74828b;font-size:11px;text-align:center}
+.page-view{display:none;min-height:55vh;padding:35px 0}
+.page-view.active{display:block}
+.page-content{background:var(--panel);border:1px solid var(--border);padding:25px;border-radius:17px}
+.page-content h1{font-size:27px;margin-bottom:8px}
+.page-content .updated{color:var(--muted);font-size:12px;margin-bottom:24px}
+.page-content h2{font-size:17px;margin:22px 0 8px;color:var(--green)}
+.page-content p,.page-content li{font-size:14px;color:#bdc8ce;line-height:1.8}
+.page-content ul{padding-left:22px}
+.page-content a{color:var(--green);text-decoration:underline}
+.contact-box{margin-top:20px;background:#0c151b;padding:18px;border-radius:12px}
+.back-home{margin-bottom:18px;border:1px solid var(--border);background:var(--panel2);color:white;padding:9px 14px;border-radius:9px}
+.back-home:hover{border-color:var(--green);color:var(--green)}
+.disclaimer-strip{font-size:11px;color:#8998a1;background:#111b22;border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:20px}
+@media(max-width:650px){
+header{height:63px;padding:0 4%}
+.brand{font-size:18px}
+.brand-icon{width:35px;height:35px}
+.header-label{display:none}
+.container{width:92%}
+.hero{padding-top:20px}
+.hero-inner{padding:23px 19px}
+.hero-inner:after{font-size:75px;right:8px;top:20px}
+.hero p{max-width:85%}
+.hero-stats{gap:18px}
+.cards-grid{grid-template-columns:1fr;gap:12px}
+.section{padding-top:22px}
+.section-title{font-size:19px}
+.match-card{padding:16px}
+.footer-inner{flex-direction:column}
+.footer-links{gap:12px}
+.page-content{padding:19px}
+}
+@media(min-width:900px){
+.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header>
+<a href="#" class="brand" onclick="showPage('home');return false">
+<span class="brand-icon">🏏</span>
+<span>LIVE <span>CRICKET</span></span>
+</a>
+<div class="header-right">
+<span class="header-label">YOUR CRICKET DESTINATION</span>
+<button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+</div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+<div class="side-head">
+<h2>🏏 Navigation</h2>
+<button class="close-btn" id="closeBtn" aria-label="Close menu">×</button>
+</div>
+<nav class="side-links">
+<a href="#home" data-page="home"><span>⌂</span>Home</a>
+<a href="#upcoming" data-page="upcoming"><span>◷</span>Upcoming Matches</a>
+<a href="#live" data-page="live"><span>●</span>Live Matches</a>
+<a href="#completed" data-page="completed"><span>✓</span>Completed Matches</a>
+<div class="side-divider"></div>
+<a href="#about" data-page="about"><span>ⓘ</span>About Us</a>
+<a href="#contact" data-page="contact"><span>✉</span>Contact Us</a>
+<a href="#privacy" data-page="privacy"><span>▤</span>Privacy Policy</a>
+<a href="#terms" data-page="terms"><span>▧</span>Terms & Conditions</a>
+<a href="#disclaimer" data-page="disclaimer"><span>⚑</span>Disclaimer</a>
+</nav>
+<p class="side-note">Live Cricket Score<br>Cricket information and demonstration scores in one place.</p>
+</aside>
+
+<main id="homePage">
+<div class="container">
+<section class="hero">
+<div class="hero-inner">
+<div class="hero-tag">🏆 CRICKET CENTER</div>
+<h1>Every Match. Every Moment.</h1>
+<p>Explore upcoming fixtures, demonstration live scores and completed match results. Stay connected with the game you love.</p>
+<div class="hero-stats">
+<div class="hero-stat"><strong id="upcomingCount">0</strong><small>UPCOMING</small></div>
+<div class="hero-stat"><strong id="liveCount">0</strong><small>LIVE DEMOS</small></div>
+<div class="hero-stat"><strong id="completedCount">0</strong><small>COMPLETED</small></div>
+</div>
+</div>
+</section>
+
+<div class="ad-slot ad-top" aria-label="Advertisement placeholder">
+<strong>ADVERTISEMENT</strong>
+<span>Advertisement space</span>
+</div>
+
+<section class="section" id="upcoming">
+<div class="section-heading">
+<div>
+<h2 class="section-title"><span class="bar"></span>Upcoming Matches</h2>
+<p class="section-subtitle">Check out the upcoming cricket fixtures</p>
+</div>
+<span class="count" id="upcomingBadge">0 Matches</span>
+</div>
+<div class="cards-grid" id="upcomingMatches"></div>
+</section>
+
+<div class="ad-slot in-content-ad" aria-label="Advertisement placeholder">
+<strong>ADVERTISEMENT</strong>
+<span>Advertisement space</span>
+</div>
+
+<section class="section" id="live">
+<div class="section-heading">
+<div>
+<h2 class="section-title"><span class="bar" style="background:var(--red)"></span>Live Matches</h2>
+<p class="section-subtitle">Demo scoreboards with automatic score updates</p>
+</div>
+<span class="status live">DEMO LIVE</span>
+</div>
+<div class="cards-grid" id="liveMatches"></div>
+</section>
+
+<section class="section" id="completed">
+<div class="section-heading">
+<div>
+<h2 class="section-title"><span class="bar" style="background:#718c81"></span>Completed Matches</h2>
+<p class="section-subtitle">Previous match results</p>
+</div>
+<span class="count" id="completedBadge">0 Matches</span>
+</div>
+<div class="cards-grid" id="completedMatches"></div>
+</section>
+
+<div class="disclaimer-strip">Important: This website currently displays sample/demo cricket data. Scores are simulated and are not official real-time match scores.</div>
+</div>
+</main>
+
+<main id="pageView" class="page-view">
+<div class="container">
+<button class="back-home" onclick="showPage('home')">← Back to Home</button>
+<div class="page-content" id="pageContent"></div>
+</div>
+</main>
+
+<footer>
+<div class="container">
+<div class="footer-inner">
+<div>
+<div class="footer-brand">LIVE <span>CRICKET</span></div>
+<p class="footer-description">A cricket information website featuring match schedules, demonstration scoreboards and cricket-related information.</p>
+</div>
+<div class="footer-links">
+<a href="#about" onclick="showPage('about');return false">About Us</a>
+<a href="#contact" onclick="showPage('contact');return false">Contact</a>
+<a href="#privacy" onclick="showPage('privacy');return false">Privacy Policy</a>
+<a href="#terms" onclick="showPage('terms');return false">Terms</a>
+<a href="#disclaimer" onclick="showPage('disclaimer');return false">Disclaimer</a>
+</div>
+</div>
+<div class="copyright">© <span id="year"></span> Live Cricket Score. All Rights Reserved.</div>
+</div>
+</footer>
+
+<div class="container">
+<div class="ad-slot" aria-label="Advertisement placeholder">
+<strong>ADVERTISEMENT</strong>
+<span>Footer advertisement space</span>
+</div>
+</div>
+
+<script>
+"use strict";
+
+/* SAMPLE DATA ONLY — NO EXTERNAL API CONNECTIONS */
+
+const upcomingData=[
+{
+id:1,tournament:"ICC T20 WORLD CUP",format:"T20",
+a:{name:"India",code:"IND",flag:"🇮🇳"},
+b:{name:"Australia",code:"AUS",flag:"🇦🇺"},
+date:"2026-12-12",time:"14:00 IST"
+},
+{
+id:2,tournament:"INTERNATIONAL ODI",format:"ODI",
+a:{name:"South Africa",code:"SA",flag:"🇿🇦"},
+b:{name:"Sri Lanka",code:"SL",flag:"🇱🇰"},
+date:"2026-12-14",time:"13:30 IST"
+},
+{
+id:3,tournament:"T20 INTERNATIONAL",format:"T20",
+a:{name:"England",code:"ENG",flag:"🏴"},
+b:{name:"Pakistan",code:"PAK",flag:"🇵🇰"},
+date:"2026-12-16",time:"19:00 IST"
+},
+{
+id:4,tournament:"INTERNATIONAL ODI",format:"ODI",
+a:{name:"New Zealand",code:"NZ",flag:"🇳🇿"},
+b:{name:"Bangladesh",code:"BAN",flag:"🇧🇩"},
+date:"2026-12-18",time:"10:00 IST"
+}
+];
+
+const liveData=[
+{
+id:11,tournament:"DEMO T20 MATCH",
+a:{name:"India",code:"IND",flag:"🇮🇳",runs:156,wickets:4,overs:17.2},
+b:{name:"Australia",code:"AUS",flag:"🇦🇺",runs:0,wickets:0,overs:0},
+batting:0,runRate:9.00,description:"India batting"
+},
+{
+id:12,tournament:"DEMO ODI MATCH",
+a:{name:"South Africa",code:"SA",flag:"🇿🇦",runs:218,wickets:5,overs:38.4},
+b:{name:"Sri Lanka",code:"SL",flag:"🇱🇰",runs:0,wickets:0,overs:0},
+batting:0,runRate:5.65,description:"South Africa batting"
+}
+];
+
+const completedData=[
+{
+id:21,tournament:"DEMO T20 SERIES",
+a:{name:"England",code:"ENG",flag:"🏴",score:"184/6 (20)"},
+b:{name:"Pakistan",code:"PAK",flag:"🇵🇰",score:"165/9 (20)"},
+result:"England won by 19 runs"
+},
+{
+id:22,tournament:"DEMO ODI SERIES",
+a:{name:"New Zealand",code:"NZ",flag:"🇳🇿",score:"276/8 (50)"},
+b:{name:"Bangladesh",code:"BAN",flag:"🇧🇩",score:"245/10 (46.2)"},
+result:"New Zealand won by 31 runs"
+}
+];
+
+function formatDate(date){
+return new Date(date+"T00:00:00").toLocaleDateString("en-IN",{
+day:"numeric",month:"short",year:"numeric"
+});
+}
+
+function upcomingCard(m){
+return `
+<article class="match-card">
+<div class="match-top">
+<span class="tournament">${m.tournament}</span>
+<span class="status upcoming">UPCOMING</span>
+</div>
+<div class="teams">
+<div class="team">
+<div class="flag">${m.a.flag}</div>
+<div class="team-name">${m.a.name}</div>
+<div class="team-code">${m.a.code}</div>
+</div>
+<div class="vs">VS</div>
+<div class="team">
+<div class="flag">${m.b.flag}</div>
+<div class="team-name">${m.b.name}</div>
+<div class="team-code">${m.b.code}</div>
+</div>
+</div>
+<div class="match-bottom">
+<span>📅 <strong>${formatDate(m.date)}</strong></span>
+<span>🕒 <strong>${m.time}</strong></span>
+<span>${m.format}</span>
+</div>
+</article>`;
+}
+
+function liveCard(m){
+const batting=m.batting===0?m.a:m.b;
+const bowling=m.batting===0?m.b:m.a;
+const scoreA=`${m.a.runs}/${m.a.wickets}`;
+const scoreB=m.b.runs===0&&m.b.overs===0?"Yet to bat":`${m.b.runs}/${m.b.wickets}`;
+const overA=`${m.a.overs.toFixed(1)} overs`;
+const overB=m.b.overs===0?"":`${m.b.overs.toFixed(1)} overs`;
+
+return `
+<article class="match-card live-card" id="live-card-${m.id}">
+<div class="match-top">
+<span class="tournament">${m.tournament}</span>
+<span class="status live">LIVE DEMO</span>
+</div>
+<div class="teams">
+<div class="team">
+<div class="flag">${m.a.flag}</div>
+<div class="team-name">${m.a.name}</div>
+<div class="score" id="score-a-${m.id}">${scoreA}</div>
+<small>${overA}</small>
+${m.batting===0?'<div class="batting">● BATTING</div>':'<div class="bowling">BOWLING</div>'}
+</div>
+<div class="vs">VS</div>
+<div class="team">
+<div class="flag">${m.b.flag}</div>
+<div class="team-name">${m.b.name}</div>
+<div class="score" id="score-b-${m.id}">${scoreB}</div>
+<small>${overB}</small>
+${m.batting===1?'<div class="batting">● BATTING</div>':'<div class="bowling">BOWLING</div>'}
+</div>
+</div>
+<div class="live-info">
+<div>RUN RATE <strong id="rr-${m.id}">${m.runRate.toFixed(2)}</strong></div>
+<div>OVERS <strong id="overs-${m.id}">${m.a.overs.toFixed(1)}</strong></div>
+<div>INNINGS <strong>${m.batting+1}</strong></div>
+</div>
+<div class="updated-time">Last demo update: <span id="updated-${m.id}">Just now</span></div>
+</article>`;
+}
+
+function completedCard(m){
+return `
+<article class="match-card completed-card">
+<div class="match-top">
+<span class="tournament">${m.tournament}</span>
+<span class="status completed">COMPLETED</span>
+</div>
+<div class="teams">
+<div class="team">
+<div class="flag">${m.a.flag}</div>
+<div class="team-name">${m.a.name}</div>
+<div class="score">${m.a.score}</div>
+</div>
+<div class="vs">VS</div>
+<div class="team">
+<div class="flag">${m.b.flag}</div>
+<div class="team-name">${m.b.name}</div>
+<div class="score">${m.b.score}</div>
+</div>
+</div>
+<div class="result">✓ ${m.result}</div>
+<div class="match-bottom"><span>${m.tournament}</span><span>Final Result</span></div>
+</article>`;
+}
+
+function renderMatches(){
+document.getElementById("upcomingMatches").innerHTML=upcomingData.map(upcomingCard).join("");
+document.getElementById("liveMatches").innerHTML=liveData.map(liveCard).join("");
+document.getElementById("completedMatches").innerHTML=completedData.map(completedCard).join("");
+
+document.getElementById("upcomingCount").textContent=upcomingData.length;
+document.getElementById("liveCount").textContent=liveData.length;
+document.getElementById("completedCount").textContent=completedData.length;
+document.getElementById("upcomingBadge").textContent=upcomingData.length+" Matches";
+document.getElementById("completedBadge").textContent=completedData.length+" Matches";
+}
+
+/* Simulated score changes every 30 seconds.
+These are not real cricket scores. */
+
+function updateLiveScores(){
+liveData.forEach(m=>{
+const runs=Math.floor(Math.random()*7);
+const wicketChance=Math.random();
+const current=m.batting===0?m.a:m.b;
+
+if(current.overs>=20 && m.tournament.includes("T20"))return;
+if(current.overs>=50 && m.tournament.includes("ODI"))return;
+
+current.runs+=runs;
+if(wicketChance<0.045&&current.wickets<9)current.wickets++;
+
+let whole=Math.floor(current.overs);
+let balls=Math.round((current.overs-whole)*10);
+balls++;
+if(balls>=6){whole++;balls=0;}
+current.overs=Number((whole+balls/10).toFixed(1));
+
+const legalBalls=whole*6+balls;
+if(legalBalls>0){
+m.runRate=current.runs/(legalBalls/6);
+}
+
+const scoreA=document.getElementById("score-a-"+m.id);
+const scoreB=document.getElementById("score-b-"+m.id);
+const rate=document.getElementById("rr-"+m.id);
+const overs=document.getElementById("overs-"+m.id);
+const updated=document.getElementById("updated-"+m.id);
+
+if(scoreA){
+scoreA.textContent=`${m.a.runs}/${m.a.wickets}`;
+scoreA.classList.add("updated");
+}
+if(scoreB){
+scoreB.textContent=m.b.runs===0&&m.b.overs===0?"Yet to bat":`${m.b.runs}/${m.b.wickets}`;
+scoreB.classList.add("updated");
+}
+if(rate)rate.textContent=m.runRate.toFixed(2);
+if(overs)overs.textContent=current.overs.toFixed(1);
+if(updated)updated.textContent=new Date().toLocaleTimeString("en-IN");
+});
+}
+
+const pageContent=document.getElementById("pageContent");
+
+const pages={
+about:`
+<h1>About Us</h1>
+<p class="updated">Learn more about Live Cricket Score</p>
+<p>Welcome to Live Cricket Score, a cricket information website designed to present match schedules, sample scoreboards and completed match results in a simple and accessible format.</p>
+<h2>Our Purpose</h2>
+<p>Our aim is to provide visitors with a clean and easy-to-use cricket information experience across desktop, tablet and mobile devices.</p>
+<h2>Our Content</h2>
+<p>This demonstration website uses sample cricket information. It does not provide verified official live scores or official tournament data.</p>
+<h2>Independence</h2>
+<p>We are an independent cricket information website. We are not affiliated with any cricket board, tournament organizer or sports governing body.</p>`,
+
+contact:`
+<h1>Contact Us</h1>
+<p class="updated">We welcome your questions and feedback.</p>
+<p>For questions about this website, its content, corrections or general feedback, you can contact the website administrator.</p>
+<div class="contact-box">
+<h2>Contact Information</h2>
+<p>Email: <strong>your-email@example.com</strong></p>
+<p>Please replace this sample email address with your actual contact email before publishing the website.</p>
+</div>
+<h2>Response Time</h2>
+<p>We will make reasonable efforts to respond to genuine inquiries.</p>`,
+
+privacy:`
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated: December 8, 2026</p>
+<p>This Privacy Policy explains how Live Cricket Score handles information when visitors use this website.</p>
+<h2>1. Information We Collect</h2>
+<p>This demonstration website does not require visitors to create an account or provide personal information to view its sample cricket content. If you contact us, information you voluntarily provide may be used to respond to your inquiry.</p>
+<h2>2. Cookies</h2>
+<p>This website itself does not intentionally set advertising or tracking cookies. If advertising or analytics services are added in the future, those services may use cookies or similar technologies according to their own policies and applicable consent requirements.</p>
+<h2>3. Google AdSense and Advertising</h2>
+<p>This website may display advertisements from third-party advertising providers, including Google AdSense, if the website owner enables such services and receives the necessary approval.</p>
+<p>Google and its partners may use cookies or similar technologies to show advertisements, measure advertising performance and provide relevant advertising, subject to applicable settings, consent requirements and Google's policies.</p>
+<p>Visitors can learn more about Google's advertising practices through Google's advertising and privacy information pages.</p>
+<h2>4. Third-Party Services</h2>
+<p>Third-party advertising or analytics providers may process information under their own privacy policies. We do not control the privacy practices of external providers.</p>
+<h2>5. Data Safety</h2>
+<p>We do not intentionally collect passwords, payment information or sensitive personal information through the sample scoreboard features. No website can guarantee absolute security of information transmitted over the internet.</p>
+<h2>6. Children's Privacy</h2>
+<p>This website is not intended to knowingly collect personal information from children. Parents or guardians who believe a child has submitted personal information may contact the website administrator.</p>
+<h2>7. Your Choices</h2>
+<p>You can manage cookie settings through your browser. Where legally required, applicable consent choices will be presented before relevant technologies are used.</p>
+<h2>8. Policy Updates</h2>
+<p>This policy may be updated when website features or applicable requirements change. Changes will be posted on this page.</p>
+<h2>9. Contact</h2>
+<p>For privacy-related questions, contact: your-email@example.com</p>`,
+
+terms:`
+<h1>Terms & Conditions</h1>
+<p class="updated">Last updated: December 8, 2026</p>
+<p>By accessing and using Live Cricket Score, you agree to these Terms and Conditions. If you do not agree, please discontinue using this website.</p>
+<h2>1. Website Content</h2>
+<p>The website provides cricket-related information, sample match schedules and demonstration scoreboards for general informational and entertainment purposes.</p>
+<h2>2. Accuracy and Availability</h2>
+<p>All match information and scores currently displayed are sample/demo data. We do not guarantee the accuracy, completeness, reliability or availability of any information.</p>
+<h2>3. Content Usage</h2>
+<p>You may view and use this website for personal, lawful purposes. You must not copy, redistribute or commercially exploit website content in a way that violates applicable law or the rights of others.</p>
+<h2>4. User Responsibility</h2>
+<p>Visitors are responsible for how they use information displayed on this website. Do not rely on sample scores or schedules for betting, financial decisions or other important decisions.</p>
+<h2>5. Third-Party Links and Services</h2>
+<p>External websites and services may have their own terms, policies and conditions. We are not responsible for their content or practices.</p>
+<h2>6. Changes to the Website</h2>
+<p>We may change, suspend or discontinue any website feature or content without prior notice.</p>
+<h2>7. Limitation of Liability</h2>
+<p>To the extent permitted by applicable law, we are not liable for losses arising from reliance on demonstration information, website interruptions or third-party services.</p>
+<h2>8. Changes to These Terms</h2>
+<p>We may revise these terms periodically. Continued use after changes are published means you accept the revised terms.</p>
+<h2>9. Contact</h2>
+<p>Questions about these terms can be sent to your-email@example.com.</p>`,
+
+disclaimer:`
+<h1>Disclaimer</h1>
+<p class="updated">Last updated: December 8, 2026</p>
+<h2>1. Demo Scores</h2>
+<p>All scores, run rates, overs, match statuses, schedules and match results displayed on this website are demonstration/sample data. The live scoreboards automatically change for demonstration purposes only.</p>
+<h2>2. No Official Affiliation</h2>
+<p>Live Cricket Score is an independent demonstration website. It is not affiliated with, endorsed by, sponsored by or officially connected to the International Cricket Council (ICC), Board of Control for Cricket in India (BCCI), Indian Premier League (IPL), or any national cricket board or tournament organizer.</p>
+<h2>3. Names and Flags</h2>
+<p>Country names, team names, flags and tournament references are used only to identify example cricket fixtures. Their appearance does not imply an official partnership or endorsement.</p>
+<h2>4. Informational Purpose</h2>
+<p>All information is provided for general informational and demonstration purposes only. It should not be treated as verified live sports information or professional advice.</p>
+<h2>5. No Guarantee</h2>
+<p>We make no guarantee that the sample information is accurate, complete, current or suitable for any particular purpose.</p>
+<h2>6. Advertising</h2>
+<p>Advertisement spaces are placeholders. Their presence does not represent an endorsement of any advertiser or product.</p>
+<h2>7. Contact</h2>
+<p>For questions about this disclaimer, contact your-email@example.com.</p>`
+};
+
+function showPage(page){
+closeSidebar();
+const home=document.getElementById("homePage");
+const view=document.getElementById("pageView");
+
+if(page==="home"||page==="upcoming"||page==="live"||page==="completed"){
+home.style.display="block";
+view.classList.remove("active");
+if(page!=="home"){
+setTimeout(()=>{
+const section=document.getElementById(page);
+if(section)section.scrollIntoView({behavior:"smooth"});
+},50);
+}else{
+window.scrollTo({top:0,behavior:"smooth"});
+}
+}else{
+home.style.display="none";
+view.classList.add("active");
+pageContent.innerHTML=pages[page]||pages.about;
+window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".side-links a").forEach(link=>{
+link.classList.toggle("active",link.dataset.page===page);
+});
+}
+
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+const menuBtn=document.getElementById("menuBtn");
+
+function openSidebar(){
+sidebar.classList.add("open");
+overlay.classList.add("show");
+menuBtn.setAttribute("aria-expanded","true");
+document.body.style.overflow="hidden";
+}
+function closeSidebar(){
+sidebar.classList.remove("open");
+overlay.classList.remove("show");
+menuBtn.setAttribute("aria-expanded","false");
+document.body.style.overflow="";
+}
+menuBtn.addEventListener("click",openSidebar);
+document.getElementById("closeBtn").addEventListener("click",closeSidebar);
+overlay.addEventListener("click",closeSidebar);
+
+document.querySelectorAll(".side-links a").forEach(link=>{
+link.addEventListener("click",event=>{
+event.preventDefault();
+showPage(link.dataset.page);
+});
+});
+
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape")closeSidebar();
+});
+
+document.getElementById("year").textContent=new Date().getFullYear();
+
+renderMatches();
+
+/* The demo scoreboards refresh every 30 seconds.
+This is not a connection to an actual cricket data provider. */
+setInterval(updateLiveScores,30000);
+
+</script>
+</body>
+</html>
